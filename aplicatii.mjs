@@ -74,7 +74,7 @@ export const NU_DIN_RENDER = ['NODE_VERSION', 'PORT', 'HOST', 'NODE_ENV', 'SHOPI
 // Adresa publică: domeniul din /etc/hugetech-aplicatii/domenii („erp erp.hugetech.ro”), altfel <sub>.<ip-cu-liniuțe>.sslip.io
 export function domenii(id) {
   const extra = citeste(`${ETC_APL}/domenii`).split('\n').map((l) => l.trim().split(/\s+/)).filter((p) => p[0] === id && p[1]).map((p) => p[1]);
-  return [...extra, `${APLICATII[id].sub}.${IP().replace(/\./g, '-')}.sslip.io`];
+  return extra.length ? extra : [`${APLICATII[id].sub}.${IP().replace(/\./g, '-')}.sslip.io`]; // 17.12.2026: cu domeniu propriu, fără sslip
 }
 export const adresaPublica = (id) => `https://${domenii(id)[0]}`;
 
