@@ -6,16 +6,17 @@ IP=$(cat /etc/hugetech-baza/ip)
 IPL=${IP//./-}
 install -m 644 "$DIR"/systemd/*.service "$DIR"/systemd/*.timer /etc/systemd/system/
 
-# Adresele aplicațiilor: <sub>.<ip>.sslip.io și, opțional, domeniile din /etc/hugetech-aplicatii/domenii
+# Adresele aplicațiilor: domeniul din /etc/hugetech-aplicatii/domenii, dacă există; altfel <sub>.<ip>.sslip.io
+# (17.12.2026, Rudy: „nu are rost sa mai lasam ramasite” – cu domeniu propriu, adresa sslip nu mai e servită)
 # (un rând pe domeniu: „erp erp.hugetech.ro” sau „curieri app.edever.ro”; se pune după ce există înregistrarea DNS).
 adrese() { # $1 = id, $2 = subdomeniu sslip
-  local a="$2.$IPL.sslip.io"
+  local a=""
   if [ -r /etc/hugetech-aplicatii/domenii ]; then
     while read -r id dom _; do
-      if [ "$id" = "$1" ] && [[ "$dom" =~ ^[a-z0-9.-]+$ ]]; then a="$dom, $a"; fi
+      if [ "$id" = "$1" ] && [[ "$dom" =~ ^[a-z0-9.-]+$ ]]; then a="${a:+$a, }$dom"; fi
     done < /etc/hugetech-aplicatii/domenii
   fi
-  echo "$a"
+  echo "${a:-$2.$IPL.sslip.io}"
 }
 
 cat > /etc/caddy/Caddyfile <<CADDY
