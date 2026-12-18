@@ -16,12 +16,12 @@ adrese() { # $1 = id, $2 = subdomeniu sslip
       if [ "$id" = "$1" ] && [[ "$dom" =~ ^[a-z0-9.-]+$ ]]; then a="${a:+$a, }$dom"; fi
     done < /etc/hugetech-aplicatii/domenii
   fi
-  echo "${a:-$2.$IPL.sslip.io}"
+  echo "${a:-${2:+$2.}$IPL.sslip.io}"
 }
 
 cat > /etc/caddy/Caddyfile <<CADDY
-# Panoul serverului hugetech (doar cu cod). Adresa fără DNS: ${IPL}.sslip.io
-${IPL}.sslip.io {
+# Panoul serverului hugetech (doar cu cod). Domeniul din rândul „panou …” al listei de domenii, altfel ${IPL}.sslip.io (18.12.2026)
+$(adrese panou "") {
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Frame-Options "DENY"
