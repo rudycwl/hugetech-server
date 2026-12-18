@@ -76,7 +76,7 @@ doar aceste 2 depozite, permisiunea <b>Contents: Read-only</b>.</p><p>Acum: ${gh
 <section><h2>2. Ia toate variabilele din Render (cel mai rapid)</h2><p>Render → Account Settings → API Keys → Create API Key; lipești cheia aici.
 Se citesc variabilele ambelor servicii și se salvează aici; cheia nu se păstrează. Adresele (SHOPIFY_APP_URL, ERP_URL, RENDER_EXTERNAL_URL) nu se iau: rămân cele noi.</p>
 <form method="post" action="/variabile/render"><input type="password" name="cheie" autocomplete="off"><button>Importă din Render</button></form></section>
-<section><h2>3. Domenii proprii (după ce există înregistrarea DNS)</h2><p>Un rând pe domeniu: <code>erp erp.hugetech.ro</code> sau <code>curieri app.edever.ro</code>. Cu domeniu propriu, adresa sslip.io a aplicației nu mai e servită.</p>
+<section><h2>3. Domenii proprii (după ce există înregistrarea DNS)</h2><p>Un rând pe domeniu: <code>erp erp.hugetech.ro</code> sau <code>curieri app.edever.ro</code> (pentru panou: <code>panou panou.hugetech.ro</code>). Cu domeniu propriu, adresa sslip.io a aplicației nu mai e servită.</p>
 <form method="post" action="/variabile/domenii"><textarea name="domenii" rows="2">${esc(citeste(`${ETC_APL}/domenii`))}</textarea><button>Salvează domeniile</button></form></section>
 ${Object.keys(APLICATII).map((id) => sectiune(id, esc)).join('')}
 <style>table{border-collapse:collapse;width:100%}td{border-top:1px solid #e3e6ea;padding:6px 4px;vertical-align:top;font-size:14px}td:first-child{width:38%}td:nth-child(2){width:22%;word-break:break-all}textarea{min-height:32px}</style>`));
@@ -104,7 +104,7 @@ ${Object.keys(APLICATII).map((id) => sectiune(id, esc)).join('')}
   }
   if (req.method === 'POST' && url.pathname === '/variabile/domenii') {
     const { domenii } = await corpCerere(req);
-    const linii = String(domenii || '').split(/\r?\n/).map((l) => l.trim().split(/\s+/)).filter((p) => APLICATII[p[0]] && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(p[1] || '')).map((p) => `${p[0]} ${p[1]}`);
+    const linii = String(domenii || '').split(/\r?\n/).map((l) => l.trim().split(/\s+/)).filter((p) => (APLICATII[p[0]] || p[0] === 'panou') && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(p[1] || '')).map((p) => `${p[0]} ${p[1]}`);
     fs.mkdirSync(ETC_APL, { recursive: true, mode: 0o700 }); fs.writeFileSync(`${ETC_APL}/domenii`, linii.join('\n') + (linii.length ? '\n' : ''), { mode: 0o600 });
     spawnSync('bash', ['/opt/hugetech-server/copiaza-fisiere.sh']); spawnSync('systemctl', ['reload', 'caddy']);
     return inapoi();
